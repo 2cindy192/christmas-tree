@@ -55,6 +55,7 @@ npx serve .
 | 圣诞信内容 | `index.html` 里 `.letter-body` 的段落（信藏在树顶的星星里，点击星星打开） |
 | 开场文字 / 节奏 | `js/main.js` 顶部 `OPEN_TEXT` 及 `OPEN_T0`、`OPEN_CHAR`、`INTRO_DELAY` |
 | 背景音乐 | `audio/bgm.mp3`（点开信时自动播放，右上角 🎵 按钮可暂停/恢复） |
+| 爱心 / 地面光圈 / 背景星 | `js/main.js` 里的 `buildHeart()`、`buildRingParticles()`、`buildBgStars()` |
 | 页面标题 / 描述 | `index.html` 的 `<title>` 与 `<meta>` |
 | 旋转速度 / 呼吸节奏 | `js/main.js` 中 `render()` 的 `angle` 与 `drawTree()` 的 `breathe` |
 
