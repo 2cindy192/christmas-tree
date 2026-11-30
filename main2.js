@@ -1309,10 +1309,20 @@ function endFarewell() {
 if (giftBtn) giftBtn.addEventListener('click', startFarewell);
 if (farewellExit) farewellExit.addEventListener('click', endFarewell);
 
-// ---- 背景音乐：点开信时播放 / 首次点击页面任意处也开始 ----
+// ---- 背景音乐：提前后台加载（树完全点亮前加载好），首次交互/树亮时播放 ----
 var bgm = document.getElementById('bgm');
 var musicBtn = document.getElementById('music-toggle');
 var musicStarted = false;
+
+// 首屏渲染后再开始下载音乐，不阻塞加载（树约 12.85 秒完全点亮）
+function preloadMusic() {
+    if (!bgm) return;
+    try {
+        bgm.preload = 'auto';
+        bgm.load();
+    } catch (e) {}
+}
+setTimeout(preloadMusic, 800);
 
 function startMusic() {
     if (!bgm || musicStarted) return;
@@ -1332,8 +1342,17 @@ function startMusic() {
                 musicBtn.textContent = '🔇';
             }
         });
+    } else {
+        musicStarted = true;
+        if (musicBtn) {
+            musicBtn.hidden = false;
+            musicBtn.textContent = '🎵';
+        }
     }
 }
+
+// 树完全点亮时尝试自动开始播放
+setTimeout(startMusic, 12900);
 
 // 首次交互（点击/触摸页面任意处）即开始播放
 document.addEventListener('pointerdown', function () {
