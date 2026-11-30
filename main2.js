@@ -1309,54 +1309,87 @@ function endFarewell() {
 if (giftBtn) giftBtn.addEventListener('click', startFarewell);
 if (farewellExit) farewellExit.addEventListener('click', endFarewell);
 
-// ---- 背景音乐：提前后台加载（树完全点亮前加载好），首次交互/树亮时播放 ----
+// ---- 背景音乐：打开即自动播放；被拦截时静音播，树亮/点击后开声 ----
 var bgm = document.getElementById('bgm');
 var musicBtn = document.getElementById('music-toggle');
-var musicStarted = false;
+var musicAudible = false;
+var musicMuted = false;
 
-// 首屏渲染后再开始下载音乐，不阻塞加载（树约 12.85 秒完全点亮）
-function preloadMusic() {
+function showMusicBtn() {
+    if (!musicBtn) return;
+    musicBtn.hidden = false;
+    musicBtn.textContent = musicAudible ? '🎵' : '🔇';
+}
+
+function startMusicAudible() {
+    if (!bgm) return;
+    var wasMuted = musicMuted;
+    musicMuted = false;
+    bgm.muted = false;
+    bgm.volume = 0.55;
+    if (wasMuted) { try { bgm.currentTime = 0; } catch (e) {} }
+    var p = bgm.play();
+    if (p && p.then) {
+        p.then(function () {
+            musicAudible = true;
+            musicMuted = false;
+            showMusicBtn();
+        }).catch(function () {
+            showMusicBtn();
+        });
+    } else {
+        musicAudible = true;
+        showMusicBtn();
+    }
+}
+
+function startMuted() {
+    if (!bgm) return;
+    bgm.muted = true;
+    bgm.volume = 0.55;
+    var p = bgm.play();
+    if (p && p.then) {
+        p.then(function () {
+            musicMuted = true;
+            showMusicBtn();
+        }).catch(function () {});
+    }
+}
+
+function startMusic() {
+    if (!bgm || musicAudible) return;
+    startMusicAudible();
+}
+
+// 页面打开 0.8 秒后：后台加载，并尝试自动播放
+setTimeout(function () {
     if (!bgm) return;
     try {
         bgm.preload = 'auto';
         bgm.load();
     } catch (e) {}
-}
-setTimeout(preloadMusic, 800);
-
-function startMusic() {
-    if (!bgm || musicStarted) return;
-    bgm.volume = 0.55;
     var p = bgm.play();
     if (p && p.then) {
         p.then(function () {
-            musicStarted = true;
-            if (musicBtn) {
-                musicBtn.hidden = false;
-                musicBtn.textContent = '🎵';
-            }
-        }).catch(function (err) {
-            console.warn('音乐播放被浏览器阻止:', err);
-            if (musicBtn) {
-                musicBtn.hidden = false;
-                musicBtn.textContent = '🔇';
-            }
+            musicAudible = true;
+            showMusicBtn();
+        }).catch(function () {
+            startMuted();
         });
     } else {
-        musicStarted = true;
-        if (musicBtn) {
-            musicBtn.hidden = false;
-            musicBtn.textContent = '🎵';
-        }
+        musicAudible = true;
+        showMusicBtn();
     }
-}
+}, 800);
 
-// 树完全点亮时尝试自动开始播放
-setTimeout(startMusic, 12900);
+// 树完全点亮（约 12.9 秒）时开声，从开头播放
+setTimeout(function () {
+    if (musicMuted && !musicAudible) startMusicAudible();
+}, 12900);
 
-// 首次交互（点击/触摸页面任意处）即开始播放
+// 首次点击/触摸：开声播放
 document.addEventListener('pointerdown', function () {
-    if (!musicStarted) startMusic();
+    if (!musicAudible) startMusicAudible();
 }, true);
 
 function toggleMusic() {
