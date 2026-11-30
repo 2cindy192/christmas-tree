@@ -227,3 +227,95 @@ canvas {
 #photo-close:hover {
     background: rgba(201, 166, 255, 0.3);
 }
+
+/* ---------- 圣诞礼物按钮（爱心模式右下角） ---------- */
+#gift-btn {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 25;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    border: 1px solid rgba(201, 166, 255, 0.55);
+    background: rgba(24, 12, 40, 0.8);
+    font-size: 34px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(180, 130, 255, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#gift-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 34px rgba(200, 150, 255, 0.6);
+}
+
+#gift-btn[hidden] {
+    display: none;
+}
+
+/* ---------- 渐隐退场画面 ---------- */
+#farewell-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 2, 8, 0.985);
+    opacity: 0;
+    transition: opacity 2.6s ease;
+}
+
+#farewell-overlay[hidden] {
+    display: none;
+}
+
+#farewell-overlay.open {
+    opacity: 1;
+}
+
+.farewell-text {
+    margin: 0;
+    padding: 0 24px;
+    text-align: center;
+    font-family: "华文行楷", "STXingkai", "行楷", "KaiTi", "楷体", serif;
+    font-size: clamp(26px, 5vw, 52px);
+    color: #d8c3ff;
+    letter-spacing: 2px;
+    text-shadow: 0 0 22px rgba(170, 120, 255, 0.65);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 2s ease 1.2s, transform 2s ease 1.2s;
+}
+
+#farewell-overlay.open .farewell-text {
+    opacity: 1;
+    transform: none;
+}
+
+#farewell-exit {
+    margin-top: 46px;
+    padding: 10px 38px;
+    border-radius: 22px;
+    border: 1px solid rgba(201, 166, 255, 0.6);
+    background: rgba(40, 20, 64, 0.85);
+    color: #e6d9ff;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 17px;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 1s ease 2.6s, transform 1s ease 2.6s, background 0.2s;
+}
+
+#farewell-overlay.open #farewell-exit {
+    opacity: 1;
+    transform: none;
+}
+
+#farewell-exit:hover {
+    background: rgba(201, 166, 255, 0.25);
+}
