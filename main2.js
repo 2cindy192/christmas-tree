@@ -54,11 +54,15 @@ var heartReadyNow = false;
 // ---- 树周围的五个闪光小星星（可点开查看图片） ----
 var GIFT_SRCS = ['gifts/star1.jpg', 'gifts/star2.jpg', 'gifts/star3.jpg', 'gifts/star4.jpg', 'gifts/star5.jpg', 'gifts/star6.jpg'];
 var giftImgs = [];
-for (var gi = 0; gi < GIFT_SRCS.length; gi++) {
-    var gim = new Image();
-    gim.src = GIFT_SRCS[gi];
-    giftImgs.push(gim);
+function loadGiftImgs() {
+    for (var gi = 0; gi < GIFT_SRCS.length; gi++) {
+        var gim = new Image();
+        gim.src = GIFT_SRCS[gi];
+        giftImgs.push(gim);
+    }
 }
+// 延迟加载照片，避免阻塞首屏
+setTimeout(loadGiftImgs, 2500);
 var GIFT_STARS = [];
 var giftReadyNow = false;
 
@@ -772,7 +776,7 @@ function drawBurstStars(time, angle, textT, treeT) {
 // ---- 带相框的悬浮小照片（爱心模式） ----
 function drawFramedPhoto(i, x, y, t, alpha) {
     var im = giftImgs[i];
-    if (!im || !im.complete || im.naturalWidth === 0) return;
+    var ready = im && im.complete && im.naturalWidth > 0;
     ctx.globalCompositeOperation = 'source-over';
     var bob = 4 * Math.sin(t * 1.3);
     var tilt = 0.07 * Math.sin(t * 0.9 + i);
@@ -788,16 +792,29 @@ function drawFramedPhoto(i, x, y, t, alpha) {
     ctx.strokeStyle = 'rgba(201,166,255,0.95)';
     ctx.lineWidth = 2;
     ctx.stroke();
-    // 照片（cover 裁切）
-    ctx.save();
-    roundRectPath(ctx, -s / 2, -s / 2, s, s, 5);
-    ctx.clip();
-    var iw = im.naturalWidth, ih = im.naturalHeight;
-    var sw = iw, sh = ih, sx0 = 0, sy0 = 0;
-    if (iw / ih > 1) { sw = ih; sx0 = (iw - sw) / 2; }
-    else { sh = iw; sy0 = (ih - sh) / 2; }
-    ctx.drawImage(im, sx0, sy0, sw, sh, -s / 2, -s / 2, s, s);
-    ctx.restore();
+    if (ready) {
+        // 照片（cover 裁切）
+        ctx.save();
+        roundRectPath(ctx, -s / 2, -s / 2, s, s, 5);
+        ctx.clip();
+        var iw = im.naturalWidth, ih = im.naturalHeight;
+        var sw = iw, sh = ih, sx0 = 0, sy0 = 0;
+        if (iw / ih > 1) { sw = ih; sx0 = (iw - sw) / 2; }
+        else { sh = iw; sy0 = (ih - sh) / 2; }
+        ctx.drawImage(im, sx0, sy0, sw, sh, -s / 2, -s / 2, s, s);
+        ctx.restore();
+    } else {
+        // 占位：照片还没加载出来时显示提示
+        roundRectPath(ctx, -s / 2, -s / 2, s, s, 5);
+        ctx.fillStyle = 'rgba(40,20,64,0.85)';
+        ctx.fill();
+        ctx.globalAlpha = Math.min(1, alpha * 0.9);
+        ctx.fillStyle = '#d8c3ff';
+        ctx.font = '12px "Microsoft YaHei",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('加载中…', 0, 0);
+    }
     ctx.restore();
     ctx.globalCompositeOperation = 'lighter';
 }
@@ -1292,16 +1309,18 @@ function endFarewell() {
 if (giftBtn) giftBtn.addEventListener('click', startFarewell);
 if (farewellExit) farewellExit.addEventListener('click', endFarewell);
 
-// ---- 背景音乐：点开信时播放 ----
+// ---- 背景音乐：点开信时播放 / 首次点击页面任意处也开始 ----
 var bgm = document.getElementById('bgm');
 var musicBtn = document.getElementById('music-toggle');
+var musicStarted = false;
 
 function startMusic() {
-    if (!bgm) return;
+    if (!bgm || musicStarted) return;
     bgm.volume = 0.55;
     var p = bgm.play();
     if (p && p.then) {
         p.then(function () {
+            musicStarted = true;
             if (musicBtn) {
                 musicBtn.hidden = false;
                 musicBtn.textContent = '🎵';
@@ -1315,6 +1334,11 @@ function startMusic() {
         });
     }
 }
+
+// 首次交互（点击/触摸页面任意处）即开始播放
+document.addEventListener('pointerdown', function () {
+    if (!musicStarted) startMusic();
+}, true);
 
 function toggleMusic() {
     if (!bgm) return;
