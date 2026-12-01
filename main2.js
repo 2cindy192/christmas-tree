@@ -1290,6 +1290,7 @@ var farewellExit = document.getElementById('farewell-exit');
 
 function startFarewell() {
     if (!farewellOverlay) return;
+    farewellOverlay.classList.remove('closing');
     farewellOverlay.hidden = false;
     requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -1300,10 +1301,14 @@ function startFarewell() {
 
 function endFarewell() {
     if (!farewellOverlay) return;
+    farewellOverlay.classList.add('closing');
     farewellOverlay.classList.remove('open');
     setTimeout(function () {
-        if (!farewellOverlay.classList.contains('open')) farewellOverlay.hidden = true;
-    }, 2800);
+        if (!farewellOverlay.classList.contains('open')) {
+            farewellOverlay.classList.remove('closing');
+            farewellOverlay.hidden = true;
+        }
+    }, 3000);
 }
 
 if (giftBtn) giftBtn.addEventListener('click', startFarewell);
